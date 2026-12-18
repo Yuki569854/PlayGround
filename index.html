@@ -31,6 +31,11 @@
   #toast.show { opacity:1; }
   #overlay { position:absolute; inset:0; display:none; place-items:center; background:rgba(21,24,39,.82); z-index:5; }
   #overlay.show { display:grid; }
+  #menuOverlay { z-index:10; background:linear-gradient(rgba(27,31,49,.35),rgba(27,31,49,.35)),radial-gradient(circle at 50% 35%,#6f7e58 0 8%,#596d47 8% 16%,#3d4e3b 16% 100%); }
+  #menuOverlay .panel { border:0; background:transparent; box-shadow:none; }
+  #menuOverlay h1 { margin:0 0 28px; font-size:clamp(42px,8vw,72px); line-height:.82; letter-spacing:-4px; color:#ffe39b; text-shadow:5px 5px 0 #b64a45,10px 10px 0 #24263a; }
+  #menuOverlay p { margin:0 0 18px; color:#d8dfbd; font-weight:bold; }
+  #menuOverlay button { width:180px; height:56px; font-size:18px; }
   .panel { width:min(420px,88vw); text-align:center; border:5px solid #151827; background:#353957; padding:28px; box-shadow:10px 10px 0 rgba(0,0,0,.25); }
   .panel h1 { margin:0 0 8px; color:#ffe39b; text-shadow:3px 3px #b64a45; }
   .panel button { margin-top:18px; border:3px solid #742f33; background:#d8584e; color:white; height:46px; padding:0 22px; font:900 15px "Courier New"; cursor:pointer; box-shadow:0 5px #742f33; }
@@ -52,6 +57,7 @@
   <canvas id="canvas"></canvas>
   <div id="toast"></div>
   <div id="overlay"><div class="panel"><h1 id="endTitle">VICTORY!</h1><p id="endText"></p><button id="restart">PLAY AGAIN</button></div></div>
+  <div id="menuOverlay" class="show"><div class="panel"><h1>PIXEL<br>BASTION</h1><p>DEFEND THE FINAL GATE</p><button id="playButton">PLAY</button></div></div>
 </main>
 <footer id="shop">
   <button class="tower-card selected" data-type="arrow"><canvas class="tower-icon" width="32" height="32"></canvas><div><div class="tower-name">Archer</div><div class="tower-cost">● 70</div></div></button>
@@ -97,6 +103,7 @@ function place(x,y){let typ=towerTypes[selected];if(!typ)return;if(gold<typ.cost
 function showToast(s){let el=document.getElementById('toast');el.textContent=s;el.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(()=>el.classList.remove('show'),1000)}
 for(let c of document.querySelectorAll('.tower-card'))c.addEventListener('click',()=>{selected=c.dataset.type;document.querySelectorAll('.tower-card').forEach(x=>x.classList.toggle('selected',x===c));});
 document.getElementById('waveBtn').addEventListener('click',startWave);document.getElementById('speedBtn').addEventListener('click',()=>{speed=speed===1?2:1;document.getElementById('speedBtn').textContent=speed+'×'});document.getElementById('restart').addEventListener('click',()=>location.reload());
+document.getElementById('playButton').addEventListener('click',()=>{document.getElementById('menuOverlay').classList.remove('show');});
 document.querySelectorAll('.tower-icon').forEach((c,i)=>{let x=c.getContext('2d'),type=['arrow','cannon','frost'][i];x.clearRect(0,0,32,32);x.fillStyle='#4b4d64';x.fillRect(8,17,16,11);x.fillStyle=towerTypes[type].color;x.fillRect(11,7,10,12);x.fillStyle='#30283a';x.fillRect(14,3,4,7)});
 updateUI();
 </script>
