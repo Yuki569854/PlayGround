@@ -88,7 +88,24 @@ function validSpot(x,y){if(x<20||x>W-20||y<20||y>H-20)return false;for(let i=0;i
 function spawnEnemy(){let kind=wave>6&&Math.random()<.22?'brute':'runner';let hp=kind==='brute'?170+(wave*18):62+(wave*9);enemies.push({x:p(0).x,y:p(0).y,seg:0,hp,maxHp:hp,speed:kind==='brute'?22:38+(wave*.7),slow:0,kind})}
 function startWave(){if(active||gameOver)return;wave++;active=true;spawnLeft=8+wave*2;spawnTimer=0;document.getElementById('wave').textContent=wave+'/12';updateUI()}
 function update(dt){if(active){spawnTimer-=dt;if(spawnTimer<=0&&spawnLeft>0){spawnEnemy();spawnLeft--;spawnTimer=Math.max(.38,1.05-wave*.025)}if(spawnLeft===0&&enemies.length===0){active=false;if(wave>=12){endGame(true)}else gold+=35+wave*3}}for(let i=enemies.length-1;i>=0;i--){let e=enemies[i];e.slow=Math.max(0,e.slow-dt);let target=p(e.seg+1);if(!target){enemies.splice(i,1);lives-=e.kind==='brute'?3:1;updateUI();if(lives<=0)endGame(false);continue}let d=dist(e,target);let sp=e.speed*(e.slow>0?.55:1);let step=sp*dt;if(d<=step){e.x=target.x;e.y=target.y;e.seg++}else{e.x+=(target.x-e.x)/d*step;e.y+=(target.y-e.y)/d*step}}
-for(let t of towers){t.cool-=dt;let target=null,best=-1;for(let e of enemies){let d=dist(t,e);if(d<t.range&&e.seg*1000+dist(e,p(e.seg))>best){best=e.seg*1000+dist(e,p(e.seg));target=e}}if(target){t.angle=Math.atan2(target.y-t.y,target.x-t.x);if(t.cool<=0){t.cool=towerTypes[t.type].rate;bullets.push({x:t.x,y:t.y,vx:0,vy:0,target,damage:towerTypes[t.type].damage,type:t.type,angle:t.angle,speed:t.type==='cannon'?180:260})}}}
+for(let t of towers){
+  t.cool-=dt;
+  let target=null,best=-1;
+  for(let e of enemies){
+    let d=dist(t,e);
+    if(d<=t.range){
+      let progress=e.seg*100+dist(p(e.seg),e);
+      if(progress>best){best=progress;target=e}
+    }
+  }
+  if(target){
+    t.angle=Math.atan2(target.y-t.y,target.x-t.x);
+    if(t.cool<=0){
+      t.cool=towerTypes[t.type].rate;
+      bullets.push({x:t.x,y:t.y,vx:0,vy:0,target,damage:towerTypes[t.type].damage,type:t.type,angle:t.angle,speed:t.type==='cannon'?180:260});
+    }
+  }
+}
 for(let i=bullets.length-1;i>=0;i--){let b=bullets[i];if(!b.target||b.target.hp<=0){bullets.splice(i,1);continue}let d=dist(b,b.target);if(d<b.speed*dt+8){if(b.type==='cannon'){for(let e of enemies)if(dist(e,b.target)<42){e.hp-=b.damage}}else{b.target.hp-=b.damage;if(b.type==='frost')b.target.slow=1.8}for(let n=0;n<7;n++)particles.push({x:b.target.x,y:b.target.y,vx:(Math.random()-1)*60,vy:(Math.random()-1)*60,life:.35,c:towerTypes[b.type].bullet});bullets.splice(i,1)}else{let ang=Math.atan2(b.target.y-b.y,b.target.x-b.x);b.x+=Math.cos(ang)*b.speed*dt;b.y+=Math.sin(ang)*b.speed*dt}}
 for(let i=enemies.length-1;i>=0;i--)if(enemies[i].hp<=0){gold+=enemies[i].kind==='brute'?18:10;particles.push({x:enemies[i].x,y:enemies[i].y,life:.5,vx:0,vy:-10,c:'#f1c16b'});enemies.splice(i,1);updateUI()}
 for(let i=particles.length-1;i>=0;i--){let q=particles[i];q.life-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.life<=0)particles.splice(i,1)}updateUI()}
