@@ -1,0 +1,21 @@
+const { chromium } = require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ const page=await browser.newPage({viewport:{width:1280,height:720}});
+ const errors=[];
+ page.on('console',m=>{if(m.type()==='error') errors.push(m.text())});
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://localhost:3000/',{waitUntil:'networkidle'});
+ await page.waitForTimeout(300);
+ await page.keyboard.down('d'); await page.waitForTimeout(250); await page.keyboard.up('d');
+ await page.keyboard.press('q'); await page.keyboard.press('e'); await page.keyboard.press('Shift');
+ await page.click('#mapBtn'); await page.waitForTimeout(100);
+ const mapVisible=await page.locator('#overlay').evaluate(e=>e.classList.contains('show'));
+ await page.click('[data-close]');
+ await page.keyboard.press('f');
+ await page.screenshot({path:'/tmp/game-desktop.png'});
+ await page.setViewportSize({width:390,height:844}); await page.waitForTimeout(300);
+ await page.screenshot({path:'/tmp/game-mobile.png'});
+ console.log(JSON.stringify({errors,mapVisible,title:await page.title(),hp:await page.locator('#hpText').textContent(),quest:await page.locator('#questCount').textContent()}));
+ await browser.close();
+})();
